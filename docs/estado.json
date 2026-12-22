@@ -1,0 +1,10 @@
+{
+  "features": [
+    { "id": "F01", "nome": "Harness, seed, contas e acesso", "wave": 1, "status": "pendente", "ultimoRelatorio": null },
+    { "id": "F02", "nome": "Eventos, vitrine e página de gestão", "wave": 2, "status": "pendente", "ultimoRelatorio": null },
+    { "id": "F03", "nome": "Compra, gateway simulado e Meus ingressos", "wave": 3, "status": "pendente", "ultimoRelatorio": null },
+    { "id": "F04", "nome": "API de parceiros", "wave": 4, "status": "pendente", "ultimoRelatorio": null },
+    { "id": "F05", "nome": "Cancelamento de evento", "wave": 4, "status": "pendente", "ultimoRelatorio": null },
+    { "id": "F06", "nome": "Check-in e painel", "wave": 5, "status": "pendente", "ultimoRelatorio": null }
+  ]
+}
