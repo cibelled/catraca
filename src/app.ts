@@ -3,6 +3,7 @@ import formbody from '@fastify/formbody';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { rotasAuth } from './auth/rotas.js';
 import { instalarSessao } from './auth/sessao.js';
+import { rotasEventos } from './eventos/rotas.js';
 import { opcoesDeLog } from './log.js';
 import { rotasSaude } from './saude.js';
 import { pagina } from './web/layout.js';
@@ -25,6 +26,7 @@ export async function montarApp(): Promise<FastifyInstance> {
   await app.register(rotasAuth);
   await app.register(rotasProvisorias);
   // rotas das features (uma linha por feature, em ordem de ID)
+  await app.register(rotasEventos);
 
   return app;
 }

@@ -24,6 +24,7 @@ PRD: §6 F02. Wave W2. Consome: F01.
 | `src/eventos/servico.ts` | cria: `criarEvento`, `atualizarEvento`, `publicarEvento` |
 | `src/eventos/gestao.ts` | cria: `paginaGestao`, `eventoDoOrganizadorOu404`, `responderEventoNaoEncontrado` |
 | `src/eventos/rotas-organizador.ts`, `src/eventos/rotas-publicas.ts` | cria |
+| `src/eventos/rotas.ts` | cria: `rotasEventos`, que registra os dois arquivos acima |
 | `src/web/formatos.ts` | cria: `formatarReais`, `formatarDataHora` |
 | `src/web/http.ts` | cria: `campo` (campo de texto do formulário) e `html` (resposta HTML com status), que estavam dentro de `src/auth/rotas.ts` |
 | `src/auth/rotas.ts` | modifica: importa `campo` e `html` de `src/web/http.ts` |

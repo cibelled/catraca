@@ -1,23 +1,14 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { pool } from '../db.js';
 import { novoId } from '../ids.js';
+import { campo, html } from '../web/http.js';
 import { esc, pagina } from '../web/layout.js';
 import { conferirSenha, gerarHash } from './senhas.js';
 import { abrirSessao, fecharSessao } from './sessao.js';
 import type { Papel } from './tipos.js';
 
-/** Campo de texto do formulário. Ausente ou repetido vira ''; o Postgres não aceita U+0000. */
-function campo(req: FastifyRequest, nome: string): string {
-  const valor = (req.body as Record<string, unknown> | null | undefined)?.[nome];
-  return typeof valor === 'string' ? valor.replaceAll('\0', '') : '';
-}
-
 function campoEmail(req: FastifyRequest): string {
   return campo(req, 'email').trim().toLowerCase();
-}
-
-function html(reply: FastifyReply, status: number, conteudo: string): FastifyReply {
-  return reply.code(status).type('text/html; charset=utf-8').send(conteudo);
 }
 
 function paginaCadastro(req: FastifyRequest, valores = { nome: '', email: '' }, aviso?: string): string {

@@ -1,0 +1,52 @@
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import { usuarioAtual } from '../auth/guardas.js';
+import type { Usuario } from '../auth/tipos.js';
+import { pool } from '../db.js';
+import { formatarDataHora, formatarReais } from '../web/formatos.js';
+import { html } from '../web/http.js';
+import { esc, pagina } from '../web/layout.js';
+import { buscarEventoDoOrganizador } from './repositorio.js';
+import type { Evento, StatusEvento } from './tipos.js';
+import type { FormEvento } from './validacao.js';
+
+export const ROTULO_STATUS: Record<StatusEvento, string> = {
+  rascunho: 'Rascunho',
+  publicado: 'Publicado',
+  cancelado: 'Cancelado',
+};
+
+/** Campos comuns aos formulários de criar e editar. Texto livre, para reexibir também o que é inválido. */
+export function camposDoEvento(valores: FormEvento): string {
+  return `<label>Nome <input name="nome" value="${esc(valores.nome)}"></label>
+      <label>Data e hora de início <input name="iniciaEm" type="datetime-local" value="${esc(valores.iniciaEm)}"></label>
+      <label>Local <input name="local" value="${esc(valores.local)}"></label>
+      <label>Lotação <input name="lotacao" inputmode="numeric" value="${esc(valores.lotacao)}"></label>
+      <label>Preço (R$) <input name="preco" inputmode="decimal" value="${esc(valores.preco)}"></label>`;
+}
+
+export function responderEventoNaoEncontrado(req: FastifyRequest, reply: FastifyReply): FastifyReply {
+  const texto = 'Evento não encontrado';
+  return html(reply, 404, pagina({ titulo: texto, usuario: usuarioAtual(req), corpo: '', aviso: texto }));
+}
+
+/** Evento de `:id`, se for do organizador logado. Senão responde 404 e devolve `null`. */
+export async function eventoDoOrganizadorOu404(req: FastifyRequest, reply: FastifyReply): Promise<Evento | null> {
+  const { id } = req.params as { id: string };
+  const usuario = usuarioAtual(req);
+  const evento = usuario && (await buscarEventoDoOrganizador(pool, usuario.id, id));
+  if (!evento) responderEventoNaoEncontrado(req, reply);
+  return evento;
+}
+
+export async function paginaGestao(evento: Evento, usuario: Usuario, aviso?: string): Promise<string> {
+  return pagina({
+    titulo: evento.nome,
+    usuario,
+    aviso,
+    corpo: `<p data-campo="status">Status: ${ROTULO_STATUS[evento.status]}</p>
+    <p data-campo="data">Data: ${formatarDataHora(evento.iniciaEm)}</p>
+    <p data-campo="local">Local: ${esc(evento.local)}</p>
+    <p data-campo="lotacao">Lotação: ${evento.lotacao}</p>
+    <p data-campo="preco">Preço: ${formatarReais(evento.precoCentavos)}</p>`,
+  });
+}
