@@ -48,6 +48,11 @@ function valoresAtuais(evento: Evento): FormEvento {
   };
 }
 
+function formularioPublicar(evento: Evento): string {
+  if (evento.status !== 'rascunho') return '';
+  return `<form id="publicar" method="post" action="/organizador/eventos/${evento.id}/publicar"><button>Publicar</button></form>`;
+}
+
 /** `valores` preenche o formulário de edição com o que foi enviado; sem ele, vão os dados do evento. */
 export async function paginaGestao(
   evento: Evento,
@@ -68,6 +73,7 @@ export async function paginaGestao(
     <form id="editar" method="post" action="/organizador/eventos/${evento.id}">
       ${camposDoEvento(valores)}
       <button>Salvar</button>
-    </form>`,
+    </form>
+    ${formularioPublicar(evento)}`,
   });
 }

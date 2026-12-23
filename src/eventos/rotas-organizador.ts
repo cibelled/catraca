@@ -12,7 +12,7 @@ import {
   responderEventoNaoEncontrado,
 } from './gestao.js';
 import { buscarEvento, listarEventosDoOrganizador } from './repositorio.js';
-import { atualizarEvento, criarEvento } from './servico.js';
+import { atualizarEvento, criarEvento, publicarEvento } from './servico.js';
 import type { Evento } from './tipos.js';
 import type { FormEvento } from './validacao.js';
 
@@ -95,6 +95,14 @@ export async function rotasOrganizador(app: FastifyInstance): Promise<void> {
     const form = lerForm(req);
     const resultado = await atualizarEvento(usuarioAtual(req)!.id, evento.id, form);
     if (!resultado.ok) return responderRecusa(req, reply, evento.id, resultado, form);
+    return reply.redirect(`/organizador/eventos/${evento.id}`, 303);
+  });
+
+  app.post('/organizador/eventos/:id/publicar', async (req, reply) => {
+    const evento = await eventoDoOrganizadorOu404(req, reply);
+    if (!evento) return reply;
+    const resultado = await publicarEvento(usuarioAtual(req)!.id, evento.id);
+    if (!resultado.ok) return responderRecusa(req, reply, evento.id, resultado);
     return reply.redirect(`/organizador/eventos/${evento.id}`, 303);
   });
 }
