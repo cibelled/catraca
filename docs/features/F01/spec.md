@@ -20,8 +20,9 @@ PRD: §6 F01. Wave W1. Consome: nada.
 | Arquivo | Conteúdo |
 |---|---|
 | `package.json`, `package-lock.json` | scripts `build`, `start`, `gates:interno` (`tsc --noEmit && eslint . && vitest run --reporter=verbose`), `seed` |
-| `tsconfig.json`, `eslint.config.js`, `vitest.config.ts` | `vitest.config.ts` com `globalSetup: test/setup-global.ts` (migra e semeia o banco de teste) |
+| `tsconfig.json`, `tsconfig.build.json`, `eslint.config.js`, `vitest.config.ts` | `tsconfig.json` checa `src` e `test`; `tsconfig.build.json` compila só `src` para `dist/`; `vitest.config.ts` com `globalSetup: test/setup-global.ts` (migra e semeia o banco de teste) |
 | `Dockerfile` | estágios `deps` (`npm ci`), `testes` (código + devDeps, `CMD npm run gates:interno`), `build` (`tsc` + `npm prune --omit=dev`) e `app` (`node dist/main.js`, usuário `node`). Copia `src/migracoes/*.sql` para `dist/migracoes/` |
+| `.gitignore` | `node_modules/`, `dist/`, `.env` |
 | `.dockerignore` | `node_modules`, `dist`, `.git`; **não** ignora `test/` |
 | `compose.yml` | serviços `db` (volume `pgdata`, healthcheck `pg_isready`, **sem porta no host**) e `app` (`ports: "${CATRACA_PORTA:-3000}:3000"`, `depends_on: db healthy`, healthcheck em `/saude`) |
 | `compose.gates.yml` | serviços `db` (`tmpfs: /var/lib/postgresql/data`, healthcheck `pg_isready`, sem porta no host) e `testes` (build target `testes`, `depends_on: db healthy`, `DATABASE_URL` do `db` deste arquivo, `CATRACA_GATEWAY_ESCALA=0.01`, `NO_COLOR=1`). Nenhum dos dois arquivos usa `container_name` nem volume com nome fixo: tudo deriva do nome do projeto |
