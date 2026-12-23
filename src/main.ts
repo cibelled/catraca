@@ -1,8 +1,10 @@
 import { montarApp } from './app.js';
 import { pool } from './db.js';
 import { migrar } from './migrar.js';
+import { semear } from './seed.js';
 
 await migrar();
+await semear();
 
 const app = await montarApp();
 
