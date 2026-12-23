@@ -2,7 +2,7 @@
 
 Venda de ingressos para eventos pequenos: vitrine para o participante, API para o parceiro, e gestão, painel e check-in para o organizador.
 
-O que já funciona: ambiente, contas, sessão e barreiras de acesso (F01). O andamento das features está em [`docs/estado.json`](docs/estado.json).
+O que já funciona: ambiente, contas, sessão e barreiras de acesso (F01); criar, editar e publicar eventos, e a vitrine (F02). O andamento das features está em [`docs/estado.json`](docs/estado.json).
 
 ## Como rodar
 
@@ -41,8 +41,11 @@ CATRACA_PROJETO=catraca-f05 ./scripts/down.sh
 | O quê | Onde |
 |---|---|
 | Vitrine | http://localhost:3000/ |
+| Página pública de um evento | `http://localhost:3000/eventos/{id}` |
 | Entrar / criar conta | http://localhost:3000/entrar e http://localhost:3000/cadastro |
 | Área do organizador | http://localhost:3000/organizador/eventos |
+| Novo evento | http://localhost:3000/organizador/eventos/novo |
+| Gestão de um evento (editar, publicar) | `http://localhost:3000/organizador/eventos/{id}` |
 | Saúde | http://localhost:3000/saude |
 
 ## Credenciais de desenvolvimento
@@ -57,6 +60,12 @@ Chave de parceiro (cabeçalho `X-Api-Key`, usada pela API de parceiros da F04): 
 
 O cadastro cria só participantes. Organizadores vêm da seed, que roda a cada início do app e restaura nome, senha e papel dessas três contas.
 
+## Eventos
+
+- Todo evento nasce em rascunho e só aparece na vitrine depois de publicado. Rascunho e evento de outro organizador respondem 404.
+- As datas são sempre do horário de São Paulo (`-03:00`), e o preço aceita `100`, `100,00` ou `100.00`.
+- Quem altera um evento passa por `comEventoTravado`, que trava a linha dele antes de tudo. Dentro dela, só se usa a conexão recebida, nunca o `pool`.
+
 ## Mapa
 
 | Caminho | Conteúdo |
@@ -65,7 +74,8 @@ O cadastro cria só participantes. Organizadores vêm da seed, que roda a cada i
 | `compose.yml`, `compose.gates.yml`, `Dockerfile` | produto, gates e imagens |
 | `src/main.ts`, `src/app.ts` | inicialização (migrações → seed → servidor) e montagem do app |
 | `src/auth/` | contas, sessão e guardas de acesso |
-| `src/web/` | layout e páginas provisórias |
+| `src/eventos/` | eventos: regras, trava, vitrine e página de gestão |
+| `src/web/` | layout, formatos e utilitários de HTTP |
 | `src/migracoes/` | SQL versionado, aplicado em ordem de nome |
 | `test/` | testes que rodam nos gates |
 | `docs/` | PRD, specs, planos, contratos e avaliações |

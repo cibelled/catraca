@@ -54,11 +54,10 @@ it('requireParticipante: visitante 303, organizador 403, participante 200', asyn
   expect(liberado.body).toContain('Nenhum ingresso');
 });
 
-it('página inicial provisória e 404 em HTML', async () => {
+it('página inicial e 404 em HTML', async () => {
   const inicio = await abrir('/');
   expect(inicio.statusCode).toBe(200);
   expect(inicio.body).toContain('<title>Catraca</title>');
-  expect(inicio.body).toContain('Vitrine em breve');
 
   const perdida = await abrir('/nao-existe');
   expect(perdida.statusCode).toBe(404);

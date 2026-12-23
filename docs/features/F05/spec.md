@@ -84,7 +84,7 @@ export function buscarEventoDoOrganizador(db: Consultavel, organizadorId: string
 export function comEventoTravado<T>(eventoId: string, fn: (tx: Tx, evento: Evento) => Promise<T>): Promise<T | null>; // de F02
 export function eventoDoOrganizadorOu404(req: FastifyRequest, reply: FastifyReply): Promise<Evento | null>; // de F02
 export function responderEventoNaoEncontrado(req: FastifyRequest, reply: FastifyReply): FastifyReply; // de F02
-export function paginaGestao(evento: Evento, usuario: Usuario, aviso?: string): Promise<string>; // de F02
+export function paginaGestao(evento: Evento, usuario: Usuario, aviso?: string, valores?: FormEvento): Promise<string>; // de F02
 export function criarEventoTeste(organizadorId: string, dados?: Partial<Omit<Evento, 'id' | 'organizadorId'>>): Promise<Evento>; // de F02
 export interface FormEvento { nome: string; iniciaEm: string; local: string; lotacao: string; preco: string } // de F02
 export type ResultadoEdicao = { ok: true; evento: Evento } | { ok: false; status: 404 | 409 | 422; erro: string }; // de F02
