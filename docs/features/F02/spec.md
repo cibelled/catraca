@@ -27,6 +27,7 @@ PRD: §6 F02. Wave W2. Consome: F01.
 | `src/eventos/rotas.ts` | cria: `rotasEventos`, que registra os dois arquivos acima |
 | `src/web/formatos.ts` | cria: `formatarReais`, `formatarDataHora` |
 | `src/web/http.ts` | cria: `campo` (campo de texto do formulário) e `html` (resposta HTML com status), que estavam dentro de `src/auth/rotas.ts` |
+| `src/web/urls.ts` | cria: `trocarSegmentosInvalidos`, usada em `rewriteUrl` |
 | `src/auth/rotas.ts` | modifica: importa `campo` e `html` de `src/web/http.ts` |
 | `src/web/provisorias.ts` | modifica: remove `/` e `/organizador/eventos` |
 | `src/app.ts` | modifica: `rewriteUrl`, `maxParamLength` e uma linha `rotasEventos` |

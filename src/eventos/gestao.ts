@@ -74,6 +74,9 @@ export async function paginaGestao(
       ${camposDoEvento(valores)}
       <button>Salvar</button>
     </form>
-    ${formularioPublicar(evento)}`,
+    ${formularioPublicar(evento)}
+    <!-- secao:cancelar -->
+    <!-- secao:checkin -->
+    <!-- secao:painel -->`,
   });
 }
