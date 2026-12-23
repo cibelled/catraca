@@ -1,0 +1,28 @@
+# Banco descartável e testes, num projeto próprio (<projeto>-gates).
+# Nada aqui publica porta nem fixa nome: tudo deriva do nome do projeto.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U catraca -d catraca"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  testes:
+    build:
+      context: .
+      target: testes
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+      CATRACA_GATEWAY_ESCALA: "0.01"
+      NO_COLOR: "1"
+    depends_on:
+      db:
+        condition: service_healthy

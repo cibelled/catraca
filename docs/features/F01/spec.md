@@ -12,7 +12,7 @@ PRD: §6 F01. Wave W1. Consome: nada.
 - **Sessão:** tabela `sessoes`, cookie `catraca_sessao` (`HttpOnly`, `SameSite=Lax`, `Path=/`, sem `Secure` porque roda em localhost). Um hook `onRequest` carrega o usuário em `req.usuario`.
 - **Testes:** Vitest com `fileParallelism: false` e reporter `verbose`; HTTP via `app.inject()`. Cada teste cria os próprios dados com e-mails únicos e nunca faz `TRUNCATE`.
 - **Lint:** ESLint 9 (flat config) + `typescript-eslint` recommended.
-- **Logger:** logger do Fastify com serializers que registram só `method`, `url` e `statusCode`, nunca corpo nem cabeçalhos.
+- **Logger:** logger do Fastify com serializers que registram só `method`, `url` e `statusCode`, nunca corpo nem cabeçalhos. De um erro, registra só tipo, código, mensagem e stack. `CATRACA_LOG` define o nível (padrão `info`; os testes usam `silent`).
 - **Inicialização do app** (`src/main.ts`): `migrar()` → `semear()` → `listen(0.0.0.0:3000)`. A F03 acrescenta o worker depois do `listen`.
 
 ## Arquivos
@@ -20,8 +20,9 @@ PRD: §6 F01. Wave W1. Consome: nada.
 | Arquivo | Conteúdo |
 |---|---|
 | `package.json`, `package-lock.json` | scripts `build`, `start`, `gates:interno` (`tsc --noEmit && eslint . && vitest run --reporter=verbose`), `seed` |
-| `tsconfig.json`, `eslint.config.js`, `vitest.config.ts` | `vitest.config.ts` com `globalSetup: test/setup-global.ts` (migra e semeia o banco de teste) |
+| `tsconfig.json`, `tsconfig.build.json`, `eslint.config.js`, `vitest.config.ts` | `tsconfig.json` checa `src` e `test`; `tsconfig.build.json` compila só `src` para `dist/`; `vitest.config.ts` com `globalSetup: test/setup-global.ts` (migra e semeia o banco de teste) |
 | `Dockerfile` | estágios `deps` (`npm ci`), `testes` (código + devDeps, `CMD npm run gates:interno`), `build` (`tsc` + `npm prune --omit=dev`) e `app` (`node dist/main.js`, usuário `node`). Copia `src/migracoes/*.sql` para `dist/migracoes/` |
+| `.gitignore` | `node_modules/`, `dist/`, `.env` |
 | `.dockerignore` | `node_modules`, `dist`, `.git`; **não** ignora `test/` |
 | `compose.yml` | serviços `db` (volume `pgdata`, healthcheck `pg_isready`, **sem porta no host**) e `app` (`ports: "${CATRACA_PORTA:-3000}:3000"`, `depends_on: db healthy`, healthcheck em `/saude`) |
 | `compose.gates.yml` | serviços `db` (`tmpfs: /var/lib/postgresql/data`, healthcheck `pg_isready`, sem porta no host) e `testes` (build target `testes`, `depends_on: db healthy`, `DATABASE_URL` do `db` deste arquivo, `CATRACA_GATEWAY_ESCALA=0.01`, `NO_COLOR=1`). Nenhum dos dois arquivos usa `container_name` nem volume com nome fixo: tudo deriva do nome do projeto |
@@ -36,9 +37,10 @@ PRD: §6 F01. Wave W1. Consome: nada.
 | `src/auth/tipos.ts`, `src/auth/senhas.ts`, `src/auth/sessao.ts`, `src/auth/guardas.ts`, `src/auth/rotas.ts` | contas e sessão |
 | `src/web/layout.ts` | `pagina()` e `esc()` |
 | `src/web/provisorias.ts` | `/`, `/meus-ingressos` e `/organizador/eventos` provisórias |
+| `src/log.ts` | `opcoesDeLog()` |
 | `src/saude.ts` | `GET /saude` |
 | `test/setup-global.ts`, `test/apoio.ts` | setup e helpers de teste |
-| `test/auth.test.ts`, `test/seed.test.ts`, `test/acesso.test.ts` | testes da F01 |
+| `test/auth.test.ts`, `test/seed.test.ts`, `test/acesso.test.ts`, `test/migrar.test.ts`, `test/log.test.ts` | testes da F01 |
 | `README.md` | como rodar, endereços, credenciais (incluindo a chave de parceiro do PRD §3), mapa e decisões (seções preenchidas aos poucos) |
 
 ## Scripts

@@ -1,0 +1,30 @@
+import cookie from '@fastify/cookie';
+import formbody from '@fastify/formbody';
+import Fastify, { type FastifyInstance } from 'fastify';
+import { rotasAuth } from './auth/rotas.js';
+import { instalarSessao } from './auth/sessao.js';
+import { opcoesDeLog } from './log.js';
+import { rotasSaude } from './saude.js';
+import { pagina } from './web/layout.js';
+import { rotasProvisorias } from './web/provisorias.js';
+
+export async function montarApp(): Promise<FastifyInstance> {
+  const app = Fastify({ logger: opcoesDeLog() });
+  await app.register(cookie);
+  await app.register(formbody);
+  instalarSessao(app);
+
+  app.setNotFoundHandler(async (req, reply) =>
+    reply
+      .code(404)
+      .type('text/html; charset=utf-8')
+      .send(pagina({ titulo: 'Erro 404', usuario: req.usuario, corpo: '', aviso: 'Página não encontrada' })),
+  );
+
+  await app.register(rotasSaude);
+  await app.register(rotasAuth);
+  await app.register(rotasProvisorias);
+  // rotas das features (uma linha por feature, em ordem de ID)
+
+  return app;
+}

@@ -2,7 +2,7 @@
 
 Porta de entrada dos agentes. Leia antes de qualquer tarefa.
 
-## Comandos (a criar na F01)
+## Comandos
 
 | Comando | O que faz |
 |---|---|
