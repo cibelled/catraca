@@ -5,6 +5,7 @@ import { rotasAuth } from './auth/rotas.js';
 import { instalarSessao } from './auth/sessao.js';
 import { rotasSaude } from './saude.js';
 import { pagina } from './web/layout.js';
+import { rotasProvisorias } from './web/provisorias.js';
 
 export async function montarApp(): Promise<FastifyInstance> {
   const app = Fastify();
@@ -21,6 +22,7 @@ export async function montarApp(): Promise<FastifyInstance> {
 
   await app.register(rotasSaude);
   await app.register(rotasAuth);
+  await app.register(rotasProvisorias);
   // rotas das features (uma linha por feature, em ordem de ID)
 
   return app;
