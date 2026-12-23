@@ -1,4 +1,8 @@
 import { montarApp } from './app.js';
+import { pool } from './db.js';
+import { migrar } from './migrar.js';
+
+await migrar();
 
 const app = await montarApp();
 
@@ -6,6 +10,7 @@ const app = await montarApp();
 for (const sinal of ['SIGTERM', 'SIGINT'] as const) {
   process.once(sinal, async () => {
     await app.close();
+    await pool.end();
     process.exit(0);
   });
 }

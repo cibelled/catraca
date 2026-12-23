@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && cp -R src/migracoes dist/migracoes",
     "start": "node dist/main.js",
     "seed": "node dist/seed.js",
     "gates:interno": "tsc --noEmit && eslint . && vitest run --reporter=verbose"
