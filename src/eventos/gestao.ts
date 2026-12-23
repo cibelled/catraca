@@ -7,7 +7,7 @@ import { html } from '../web/http.js';
 import { esc, pagina } from '../web/layout.js';
 import { buscarEventoDoOrganizador } from './repositorio.js';
 import type { Evento, StatusEvento } from './tipos.js';
-import type { FormEvento } from './validacao.js';
+import { dataParaCampo, type FormEvento } from './validacao.js';
 
 export const ROTULO_STATUS: Record<StatusEvento, string> = {
   rascunho: 'Rascunho',
@@ -38,7 +38,23 @@ export async function eventoDoOrganizadorOu404(req: FastifyRequest, reply: Fasti
   return evento;
 }
 
-export async function paginaGestao(evento: Evento, usuario: Usuario, aviso?: string): Promise<string> {
+function valoresAtuais(evento: Evento): FormEvento {
+  return {
+    nome: evento.nome,
+    iniciaEm: dataParaCampo(evento.iniciaEm),
+    local: evento.local,
+    lotacao: String(evento.lotacao),
+    preco: (evento.precoCentavos / 100).toFixed(2).replace('.', ','),
+  };
+}
+
+/** `valores` preenche o formulário de edição com o que foi enviado; sem ele, vão os dados do evento. */
+export async function paginaGestao(
+  evento: Evento,
+  usuario: Usuario,
+  aviso?: string,
+  valores: FormEvento = valoresAtuais(evento),
+): Promise<string> {
   return pagina({
     titulo: evento.nome,
     usuario,
@@ -47,6 +63,11 @@ export async function paginaGestao(evento: Evento, usuario: Usuario, aviso?: str
     <p data-campo="data">Data: ${formatarDataHora(evento.iniciaEm)}</p>
     <p data-campo="local">Local: ${esc(evento.local)}</p>
     <p data-campo="lotacao">Lotação: ${evento.lotacao}</p>
-    <p data-campo="preco">Preço: ${formatarReais(evento.precoCentavos)}</p>`,
+    <p data-campo="preco">Preço: ${formatarReais(evento.precoCentavos)}</p>
+    <h2>Editar</h2>
+    <form id="editar" method="post" action="/organizador/eventos/${evento.id}">
+      ${camposDoEvento(valores)}
+      <button>Salvar</button>
+    </form>`,
   });
 }

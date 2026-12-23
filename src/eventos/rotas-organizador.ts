@@ -1,12 +1,18 @@
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { requireOrganizador, usuarioAtual } from '../auth/guardas.js';
 import { pool } from '../db.js';
 import { formatarDataHora } from '../web/formatos.js';
 import { campo, html } from '../web/http.js';
 import { esc, pagina } from '../web/layout.js';
-import { ROTULO_STATUS, camposDoEvento, eventoDoOrganizadorOu404, paginaGestao } from './gestao.js';
-import { listarEventosDoOrganizador } from './repositorio.js';
-import { criarEvento } from './servico.js';
+import {
+  ROTULO_STATUS,
+  camposDoEvento,
+  eventoDoOrganizadorOu404,
+  paginaGestao,
+  responderEventoNaoEncontrado,
+} from './gestao.js';
+import { buscarEvento, listarEventosDoOrganizador } from './repositorio.js';
+import { atualizarEvento, criarEvento } from './servico.js';
 import type { Evento } from './tipos.js';
 import type { FormEvento } from './validacao.js';
 
@@ -47,6 +53,19 @@ function paginaNovo(req: FastifyRequest, valores = FORM_VAZIO, aviso?: string): 
   });
 }
 
+/** Página de gestão com o motivo da recusa. Relê o evento, que pode ter mudado enquanto a ação esperava a trava. */
+async function responderRecusa(
+  req: FastifyRequest,
+  reply: FastifyReply,
+  eventoId: string,
+  recusa: { status: number; erro: string },
+  valores?: FormEvento,
+): Promise<FastifyReply> {
+  const evento = recusa.status === 404 ? null : await buscarEvento(pool, eventoId);
+  if (!evento) return responderEventoNaoEncontrado(req, reply);
+  return html(reply, recusa.status, await paginaGestao(evento, usuarioAtual(req)!, recusa.erro, valores));
+}
+
 export async function rotasOrganizador(app: FastifyInstance): Promise<void> {
   // Vale para todas as rotas deste plugin; nas funções abaixo há sempre um organizador logado.
   app.addHook('preHandler', requireOrganizador);
@@ -68,5 +87,14 @@ export async function rotasOrganizador(app: FastifyInstance): Promise<void> {
     const evento = await eventoDoOrganizadorOu404(req, reply);
     if (!evento) return reply;
     return html(reply, 200, await paginaGestao(evento, usuarioAtual(req)!));
+  });
+
+  app.post('/organizador/eventos/:id', async (req, reply) => {
+    const evento = await eventoDoOrganizadorOu404(req, reply);
+    if (!evento) return reply;
+    const form = lerForm(req);
+    const resultado = await atualizarEvento(usuarioAtual(req)!.id, evento.id, form);
+    if (!resultado.ok) return responderRecusa(req, reply, evento.id, resultado, form);
+    return reply.redirect(`/organizador/eventos/${evento.id}`, 303);
   });
 }
