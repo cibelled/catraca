@@ -12,7 +12,7 @@ PRD: §6 F01. Wave W1. Consome: nada.
 - **Sessão:** tabela `sessoes`, cookie `catraca_sessao` (`HttpOnly`, `SameSite=Lax`, `Path=/`, sem `Secure` porque roda em localhost). Um hook `onRequest` carrega o usuário em `req.usuario`.
 - **Testes:** Vitest com `fileParallelism: false` e reporter `verbose`; HTTP via `app.inject()`. Cada teste cria os próprios dados com e-mails únicos e nunca faz `TRUNCATE`.
 - **Lint:** ESLint 9 (flat config) + `typescript-eslint` recommended.
-- **Logger:** logger do Fastify com serializers que registram só `method`, `url` e `statusCode`, nunca corpo nem cabeçalhos.
+- **Logger:** logger do Fastify com serializers que registram só `method`, `url` e `statusCode`, nunca corpo nem cabeçalhos. De um erro, registra só tipo, código, mensagem e stack. `CATRACA_LOG` define o nível (padrão `info`; os testes usam `silent`).
 - **Inicialização do app** (`src/main.ts`): `migrar()` → `semear()` → `listen(0.0.0.0:3000)`. A F03 acrescenta o worker depois do `listen`.
 
 ## Arquivos
@@ -37,9 +37,10 @@ PRD: §6 F01. Wave W1. Consome: nada.
 | `src/auth/tipos.ts`, `src/auth/senhas.ts`, `src/auth/sessao.ts`, `src/auth/guardas.ts`, `src/auth/rotas.ts` | contas e sessão |
 | `src/web/layout.ts` | `pagina()` e `esc()` |
 | `src/web/provisorias.ts` | `/`, `/meus-ingressos` e `/organizador/eventos` provisórias |
+| `src/log.ts` | `opcoesDeLog()` |
 | `src/saude.ts` | `GET /saude` |
 | `test/setup-global.ts`, `test/apoio.ts` | setup e helpers de teste |
-| `test/auth.test.ts`, `test/seed.test.ts`, `test/acesso.test.ts` | testes da F01 |
+| `test/auth.test.ts`, `test/seed.test.ts`, `test/acesso.test.ts`, `test/migrar.test.ts`, `test/log.test.ts` | testes da F01 |
 | `README.md` | como rodar, endereços, credenciais (incluindo a chave de parceiro do PRD §3), mapa e decisões (seções preenchidas aos poucos) |
 
 ## Scripts

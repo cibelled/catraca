@@ -3,12 +3,13 @@ import formbody from '@fastify/formbody';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { rotasAuth } from './auth/rotas.js';
 import { instalarSessao } from './auth/sessao.js';
+import { opcoesDeLog } from './log.js';
 import { rotasSaude } from './saude.js';
 import { pagina } from './web/layout.js';
 import { rotasProvisorias } from './web/provisorias.js';
 
 export async function montarApp(): Promise<FastifyInstance> {
-  const app = Fastify();
+  const app = Fastify({ logger: opcoesDeLog() });
   await app.register(cookie);
   await app.register(formbody);
   instalarSessao(app);

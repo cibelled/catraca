@@ -5,5 +5,6 @@ export default defineConfig({
     include: ['test/**/*.test.ts'],
     fileParallelism: false,
     globalSetup: 'test/setup-global.ts',
+    env: { CATRACA_LOG: 'silent' },
   },
 });
