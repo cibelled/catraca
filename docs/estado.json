@@ -5,6 +5,6 @@
     { "id": "F03", "nome": "Compra, gateway simulado e Meus ingressos", "wave": 3, "status": "concluida", "ultimoRelatorio": "docs/features/F03/avaliacoes/2026-12-28-02.md" },
     { "id": "F04", "nome": "API de parceiros", "wave": 4, "status": "concluida", "ultimoRelatorio": "docs/features/F04/avaliacoes/2026-12-28-02.md" },
     { "id": "F05", "nome": "Cancelamento de evento", "wave": 4, "status": "concluida", "ultimoRelatorio": "docs/features/F05/avaliacoes/2026-12-28-02.md" },
-    { "id": "F06", "nome": "Check-in e painel", "wave": 5, "status": "pendente", "ultimoRelatorio": null }
+    { "id": "F06", "nome": "Check-in e painel", "wave": 5, "status": "concluida", "ultimoRelatorio": "docs/features/F06/avaliacoes/2026-12-28-01.md" }
   ]
 }
