@@ -29,7 +29,6 @@ it('F02-AC07 página de gestão do próprio evento, com edição e Publicar só 
   expect(rascunho.statusCode).toBe(200);
   expect(rascunho.body).toContain(`<form id="editar" method="post" action="${url}">`);
   expect(rascunho.body).toContain(`<form id="publicar" method="post" action="${url}/publicar">`);
-  expect(rascunho.body).toMatch(/<!-- secao:checkin -->\s*<!-- secao:painel -->/);
 
   const publicado = await criarEventoTeste(a.usuario.id);
   const { body } = await a.get(`/organizador/eventos/${publicado.id}`);

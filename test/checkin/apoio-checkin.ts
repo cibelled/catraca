@@ -29,3 +29,8 @@ export async function linhaDoIngresso(id: string): Promise<Record<string, unknow
   const { rows } = await pool.query<Record<string, unknown>>('SELECT * FROM ingressos WHERE id = $1', [id]);
   return rows[0]!;
 }
+
+/** O painel numa linha só, como a função `painel` do PRD §12. */
+export function painelDe(html: string): string {
+  return [...html.matchAll(/data-painel="([a-z]*)">([^<]*)/g)].map((m) => `${m[1]}=${m[2]}`).join(' ');
+}

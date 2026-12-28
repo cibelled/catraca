@@ -27,7 +27,7 @@ PRD: §6 F06. Wave W5. Consome: F02, F03, F04, F05.
   ```
 
   `vagasDisponiveis = evento.status === 'cancelado' ? 0 : max(0, lotacao − confirmados − pendentes)`. Isso é o R05 calculado a partir do mesmo snapshot; um teste garante que é igual a `vagasDisponiveis(pool, evento)` da F03 fora de concorrência.
-- **HTML:** no lugar de `<!-- secao:checkin -->`, vai `<section id="secao-checkin"><h2>Check-in</h2><form id="checkin" method="post" action="/organizador/eventos/{id}/checkin"><input name="codigo" autocomplete="off"><button>Validar</button></form></section>`. No lugar de `<!-- secao:painel -->`, vai `<section id="painel"><h2>Painel</h2><dl>` com, nesta ordem, `<dt>Confirmados</dt><dd data-painel="confirmados">N</dd>`, `Pendentes`/`pendentes`, `Check-ins`/`checkins`, `Vagas disponíveis`/`vagas`, `Receita`/`receita` (`formatarReais`) e `Estornados`/`estornados`.
+- **HTML:** no lugar de `<!-- secao:checkin -->`, vai `<section id="secao-checkin"><h2>Check-in</h2><form id="checkin" method="post" action="/organizador/eventos/{id}/checkin"><label>Código do ingresso <input name="codigo" autocomplete="off"></label><button>Validar</button></form></section>`. No lugar de `<!-- secao:painel -->`, vai `<section id="painel"><h2>Painel</h2><dl>` com, nesta ordem, `<dt>Confirmados</dt><dd data-painel="confirmados">N</dd>`, `Pendentes`/`pendentes`, `Check-ins`/`checkins`, `Vagas disponíveis`/`vagas`, `Receita`/`receita` (`formatarReais`) e `Estornados`/`estornados`.
 
 ## Rotas
 
@@ -44,7 +44,9 @@ PRD: §6 F06. Wave W5. Consome: F02, F03, F04, F05.
 | `src/checkin/rotas.ts` | cria: `rotasCheckin` |
 | `src/eventos/gestao.ts` | modifica: seções de check-in e painel |
 | `src/app.ts` | modifica: uma linha `rotasCheckin` |
-| `test/checkin/*.test.ts` | cria |
+| `test/checkin/*.test.ts`, `test/checkin/apoio-checkin.ts` | cria |
+| `test/eventos/gestao.test.ts` | modifica: `F02-AC07` deixa de exigir os marcadores `<!-- secao:checkin -->` e `<!-- secao:painel -->`, que esta feature substitui |
+| `README.md` | modifica: seções "Check-in e painel" e "Decisões", mapa dos artefatos e links dos PRs da W4 |
 
 ## Interfaces providas
 
@@ -74,8 +76,10 @@ export function cookieDe(app: FastifyInstance, email: string, senha: string): Pr
 export type StatusEvento = 'rascunho' | 'publicado' | 'cancelado'; // de F02
 export interface Evento { id: string; organizadorId: string; nome: string; iniciaEm: Date; local: string; lotacao: number; precoCentavos: number; status: StatusEvento } // de F02
 export function buscarEvento(db: Consultavel, eventoId: string): Promise<Evento | null>; // de F02
+export function buscarEventoDoOrganizador(db: Consultavel, organizadorId: string, eventoId: string): Promise<Evento | null>; // de F02
 export function comEventoTravado<T>(eventoId: string, fn: (tx: Tx, evento: Evento) => Promise<T>): Promise<T | null>; // de F02
 export function eventoDoOrganizadorOu404(req: FastifyRequest, reply: FastifyReply): Promise<Evento | null>; // de F02
+export function responderEventoNaoEncontrado(req: FastifyRequest, reply: FastifyReply): FastifyReply; // de F02
 export interface FormEvento { nome: string; iniciaEm: string; local: string; lotacao: string; preco: string } // de F02
 export function paginaGestao(evento: Evento, usuario: Usuario, aviso?: string, valores?: FormEvento): Promise<string>; // de F02
 export function formatarReais(centavos: number): string; // de F02

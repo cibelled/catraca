@@ -6,6 +6,7 @@ import { rotasApiParceiros } from './api/parceiros.js';
 import { rotasAuth } from './auth/rotas.js';
 import { instalarSessao } from './auth/sessao.js';
 import { rotasCancelamento } from './cancelamento/rotas.js';
+import { rotasCheckin } from './checkin/rotas.js';
 import { rotasEventos } from './eventos/rotas.js';
 import { rotasCompra } from './ingressos/rotas.js';
 import { opcoesDeLog } from './log.js';
@@ -39,6 +40,7 @@ export async function montarApp(): Promise<FastifyInstance> {
   await app.register(rotasCompra);
   await app.register(rotasApiParceiros, { prefix: '/api/partner' });
   await app.register(rotasCancelamento);
+  await app.register(rotasCheckin);
 
   return app;
 }

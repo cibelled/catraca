@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { usuarioAtual } from '../auth/guardas.js';
 import type { Usuario } from '../auth/tipos.js';
+import { calcularPainel, type Painel } from '../checkin/painel.js';
 import { pool } from '../db.js';
 import { formatarDataHora, formatarReais } from '../web/formatos.js';
 import { html } from '../web/http.js';
@@ -67,6 +68,27 @@ function formularioCancelar(evento: Evento): string {
   return `<form id="cancelar" method="post" action="/organizador/eventos/${evento.id}/cancelar"><button>Cancelar evento</button></form>`;
 }
 
+/** Fica também em evento cancelado, onde o código do próprio evento responde `Evento cancelado` (R10). */
+function secaoCheckin(evento: Evento): string {
+  return `<section id="secao-checkin"><h2>Check-in</h2>
+    <form id="checkin" method="post" action="/organizador/eventos/${evento.id}/checkin">
+      <label>Código do ingresso <input name="codigo" autocomplete="off"></label>
+      <button>Validar</button>
+    </form></section>`;
+}
+
+function secaoPainel(painel: Painel): string {
+  return `<section id="painel"><h2>Painel</h2>
+    <dl>
+      <dt>Confirmados</dt><dd data-painel="confirmados">${painel.confirmados}</dd>
+      <dt>Pendentes</dt><dd data-painel="pendentes">${painel.pendentes}</dd>
+      <dt>Check-ins</dt><dd data-painel="checkins">${painel.checkins}</dd>
+      <dt>Vagas disponíveis</dt><dd data-painel="vagas">${painel.vagasDisponiveis}</dd>
+      <dt>Receita</dt><dd data-painel="receita">${formatarReais(painel.receitaCentavos)}</dd>
+      <dt>Estornados</dt><dd data-painel="estornados">${painel.estornados}</dd>
+    </dl></section>`;
+}
+
 /** `valores` preenche o formulário de edição com o que foi enviado; sem ele, vão os dados do evento. */
 export async function paginaGestao(
   evento: Evento,
@@ -74,6 +96,7 @@ export async function paginaGestao(
   aviso?: string,
   valores: FormEvento = valoresAtuais(evento),
 ): Promise<string> {
+  const painel = await calcularPainel(pool, evento);
   return pagina({
     titulo: evento.nome,
     usuario,
@@ -86,7 +109,7 @@ export async function paginaGestao(
     ${formularioEditar(evento, valores)}
     ${formularioPublicar(evento)}
     ${formularioCancelar(evento)}
-    <!-- secao:checkin -->
-    <!-- secao:painel -->`,
+    ${secaoCheckin(evento)}
+    ${secaoPainel(painel)}`,
   });
 }
