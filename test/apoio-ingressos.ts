@@ -1,6 +1,8 @@
+import type { Usuario } from '../src/auth/tipos.js';
 import { pool } from '../src/db.js';
 import { novoId } from '../src/ids.js';
 import { gerarCodigo } from '../src/ingressos/codigo.js';
+import { comprarIngresso, type Comprador } from '../src/ingressos/compra.js';
 import type { StatusIngresso } from '../src/ingressos/tipos.js';
 
 /** Grava um ingresso direto no banco, sem resposta do gateway. */
@@ -34,4 +36,22 @@ export async function esperarStatusTeste(
     if (Date.now() > fim) throw new Error(`${ingressoId} está ${atual} depois de ${timeoutMs} ms; esperado ${status}`);
     await new Promise((pronto) => setTimeout(pronto, 10));
   }
+}
+
+/** Compra que tem de dar certo; devolve o id do ingresso. */
+export async function comprarTeste(eventoId: string, comprador: Usuario, cartao: string): Promise<string> {
+  const resultado = await comprarIngresso(eventoId, compradorDe(comprador), cartao);
+  if (!resultado.ok) throw new Error(`compra recusada: ${resultado.motivo}`);
+  return resultado.ingresso.id;
+}
+
+export function compradorDe(usuario: Usuario): Comprador {
+  return { canal: 'vitrine', usuarioId: usuario.id, email: usuario.email };
+}
+
+export async function contarIngressos(eventoId: string): Promise<number> {
+  const { rows } = await pool.query<{ n: number }>('SELECT count(*)::int AS n FROM ingressos WHERE evento_id = $1', [
+    eventoId,
+  ]);
+  return rows[0]!.n;
 }
