@@ -18,3 +18,17 @@ export async function buscarIngressoPorCodigo(db: Consultavel, codigo: string): 
   const { rows } = await db.query<Ingresso>(`SELECT ${COLUNAS_INGRESSO} FROM ingressos WHERE codigo = $1`, [codigo]);
   return rows[0] ?? null;
 }
+
+/** Só as compras feitas pela conta, das mais recentes para as mais antigas. */
+export async function listarIngressosDoParticipante(
+  db: Consultavel,
+  usuarioId: string,
+): Promise<(Ingresso & { eventoNome: string })[]> {
+  const { rows } = await db.query<Ingresso & { eventoNome: string }>(
+    `SELECT i.*, e.nome AS "eventoNome"
+     FROM (SELECT ${COLUNAS_INGRESSO}, criado_em FROM ingressos WHERE comprador_id = $1) i
+     JOIN eventos e ON e.id = i."eventoId" ORDER BY i.criado_em DESC, i.id DESC`,
+    [usuarioId],
+  );
+  return rows;
+}

@@ -8,7 +8,6 @@ import { rotasCompra } from './ingressos/rotas.js';
 import { opcoesDeLog } from './log.js';
 import { rotasSaude } from './saude.js';
 import { pagina } from './web/layout.js';
-import { rotasProvisorias } from './web/provisorias.js';
 import { trocarSegmentosInvalidos } from './web/urls.js';
 
 export async function montarApp(): Promise<FastifyInstance> {
@@ -31,7 +30,6 @@ export async function montarApp(): Promise<FastifyInstance> {
 
   await app.register(rotasSaude);
   await app.register(rotasAuth);
-  await app.register(rotasProvisorias);
   // rotas das features (uma linha por feature, em ordem de ID)
   await app.register(rotasEventos);
   await app.register(rotasCompra);
