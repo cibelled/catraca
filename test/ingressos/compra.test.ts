@@ -7,7 +7,7 @@ import * as codigo from '../../src/ingressos/codigo.js';
 import { cartaoValido, comprarIngresso } from '../../src/ingressos/compra.js';
 import { buscarIngresso, buscarIngressoPorCodigo } from '../../src/ingressos/repositorio.js';
 import { FORM_VALIDO, criarEventoTeste } from '../apoio-eventos.js';
-import { compradorDe, comprarTeste, contarIngressos } from '../apoio-ingressos.js';
+import { compradorDe, comprarTeste, contarIngressos, VINTE_RODADAS_MS } from '../apoio-ingressos.js';
 import { criarUsuarioTeste } from '../apoio.js';
 
 vi.mock('../../src/ingressos/codigo.js', { spy: true });
@@ -50,7 +50,7 @@ it('F03-AC07 20 rodadas de 30 compras simultâneas com lotação 5 vendem exatam
     expect(amostras.length).toBeGreaterThan(0);
     expect(Math.max(...amostras)).toBeLessThanOrEqual(5);
   }
-});
+}, VINTE_RODADAS_MS);
 
 it('F03-AC07 a venda conta as vagas depois de esperar a trava', async () => {
   const { id } = await criarEventoTeste(org.id, { lotacao: 1 });

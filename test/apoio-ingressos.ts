@@ -5,6 +5,9 @@ import { gerarCodigo } from '../src/ingressos/codigo.js';
 import { comprarIngresso, type Comprador } from '../src/ingressos/compra.js';
 import type { StatusIngresso } from '../src/ingressos/tipos.js';
 
+/** Limite dos testes de 20 rodadas: são centenas de transações em fila na mesma trava. */
+export const VINTE_RODADAS_MS = 60_000;
+
 /** Grava um ingresso direto no banco, sem resposta do gateway. */
 export async function criarIngressoTeste(eventoId: string, status: StatusIngresso): Promise<string> {
   const id = novoId('tkt');
