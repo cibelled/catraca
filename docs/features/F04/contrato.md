@@ -157,18 +157,29 @@ rodar_gates; for n in 01 02 03 04 05 06 07 08 09 10 11; do echo "F04-AC$n $(test
 ```
 Esperado: `exit=0`, e cada linha com o primeiro número ≥ 1 e o segundo `0`.
 
+### F04-C19 — ID longo não chega ao 414 do framework
+```bash
+B='{"buyerEmail":"a@example.com","cardNumber":"4000000000000001"}'; H='Content-Type: application/json'
+for n in 2049 15000; do L=$(printf 'x%.0s' $(seq $n))
+  curl -s -w ' %{http_code}\n' "$API/api/partner/tickets/$L"
+  curl -s -w ' %{http_code}\n' -X POST -H "$H" -d "$B" "$API/api/partner/events/$L/purchases"
+  api -w ' %{http_code}\n' "$API/api/partner/tickets/$L"
+  api -w ' %{http_code}\n' -X POST -H "$H" -d "$B" "$API/api/partner/events/$L/purchases"; done
+```
+Esperado: para cada tamanho, 2 linhas `{"error":"unauthorized"} 401`, depois `{"error":"ticket_not_found"} 404` e `{"error":"event_not_available"} 404`.
+
 ## Mapeamento critério → itens
 
 | Critério | Itens |
 |---|---|
 | F04-AC01 | F04-C01, F04-C18 |
-| F04-AC02 | F04-C02, F04-C18 |
+| F04-AC02 | F04-C02, F04-C18, F04-C19 |
 | F04-AC03 | F04-C03, F04-C18 |
 | F04-AC04 | F04-C04, F04-C18 |
-| F04-AC05 | F04-C05, F04-C18 |
+| F04-AC05 | F04-C05, F04-C18, F04-C19 |
 | F04-AC06 | F04-C06, F04-C18 |
 | F04-AC07 | F04-C07, F04-C18 |
-| F04-AC08 | F04-C08, F04-C18 |
+| F04-AC08 | F04-C08, F04-C18, F04-C19 |
 | F04-AC09 | F04-C09 |
 | F04-AC10 | F04-C10, F04-C18 |
 | F04-AC11 | F04-C11, F04-C18 |

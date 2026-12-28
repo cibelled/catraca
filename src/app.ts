@@ -1,3 +1,4 @@
+import { maxHeaderSize } from 'node:http';
 import cookie from '@fastify/cookie';
 import formbody from '@fastify/formbody';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -16,7 +17,8 @@ export async function montarApp(): Promise<FastifyInstance> {
     logger: opcoesDeLog(),
     // Id estranho ou longo demais tem de chegar à rota e virar "não encontrado", não um erro do roteador.
     rewriteUrl: (req) => trocarSegmentosInvalidos(req.url ?? '/'),
-    routerOptions: { maxParamLength: 2048 },
+    // Acima do limite, o roteador responde 414 antes dos hooks. O Node não aceita URL maior que `maxHeaderSize`.
+    routerOptions: { maxParamLength: maxHeaderSize },
   });
   await app.register(cookie);
   await app.register(formbody);
