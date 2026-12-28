@@ -50,7 +50,7 @@ A função não olha `responder_em`: o worker decide quando chamar, e os testes 
 | `src/ingressos/repositorio.ts` | cria: `buscarIngresso`, `buscarIngressoPorCodigo`, `listarIngressosDoParticipante` |
 | `src/ingressos/rotas.ts` | cria: `POST /eventos/{id}/comprar`, `GET /meus-ingressos` |
 | `src/eventos/vagas.ts` | modifica: corpo real de `vagasOcupadas` e nova `vagasDisponiveis` |
-| `src/eventos/rotas-publicas.ts` | modifica: formulário `comprar` ou `Ingressos esgotados` em `/eventos/{id}` e selo de esgotado na vitrine |
+| `src/eventos/rotas-publicas.ts` | modifica: formulário `comprar` ou `Ingressos esgotados` em `/eventos/{id}` e selo de esgotado na vitrine. Exporta `paginaEvento(req, evento, disponiveis, aviso?)`, que a rota de compra usa nas respostas 422 e 409 |
 | `src/web/provisorias.ts` | remove (a última rota provisória era `/meus-ingressos`) |
 | `src/app.ts` | modifica: uma linha `rotasCompra` |
 | `src/main.ts` | modifica: `iniciarWorkerGateway(200)` depois do `listen`; parar o worker no `SIGTERM` |
