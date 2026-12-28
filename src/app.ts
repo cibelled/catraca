@@ -3,13 +3,20 @@ import formbody from '@fastify/formbody';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { rotasAuth } from './auth/rotas.js';
 import { instalarSessao } from './auth/sessao.js';
+import { rotasEventos } from './eventos/rotas.js';
 import { opcoesDeLog } from './log.js';
 import { rotasSaude } from './saude.js';
 import { pagina } from './web/layout.js';
 import { rotasProvisorias } from './web/provisorias.js';
+import { trocarSegmentosInvalidos } from './web/urls.js';
 
 export async function montarApp(): Promise<FastifyInstance> {
-  const app = Fastify({ logger: opcoesDeLog() });
+  const app = Fastify({
+    logger: opcoesDeLog(),
+    // Id estranho ou longo demais tem de chegar à rota e virar "não encontrado", não um erro do roteador.
+    rewriteUrl: (req) => trocarSegmentosInvalidos(req.url ?? '/'),
+    routerOptions: { maxParamLength: 2048 },
+  });
   await app.register(cookie);
   await app.register(formbody);
   instalarSessao(app);
@@ -25,6 +32,7 @@ export async function montarApp(): Promise<FastifyInstance> {
   await app.register(rotasAuth);
   await app.register(rotasProvisorias);
   // rotas das features (uma linha por feature, em ordem de ID)
+  await app.register(rotasEventos);
 
   return app;
 }

@@ -24,7 +24,11 @@ PRD: §6 F02. Wave W2. Consome: F01.
 | `src/eventos/servico.ts` | cria: `criarEvento`, `atualizarEvento`, `publicarEvento` |
 | `src/eventos/gestao.ts` | cria: `paginaGestao`, `eventoDoOrganizadorOu404`, `responderEventoNaoEncontrado` |
 | `src/eventos/rotas-organizador.ts`, `src/eventos/rotas-publicas.ts` | cria |
+| `src/eventos/rotas.ts` | cria: `rotasEventos`, que registra os dois arquivos acima |
 | `src/web/formatos.ts` | cria: `formatarReais`, `formatarDataHora` |
+| `src/web/http.ts` | cria: `campo` (campo de texto do formulário) e `html` (resposta HTML com status), que estavam dentro de `src/auth/rotas.ts` |
+| `src/web/urls.ts` | cria: `trocarSegmentosInvalidos`, usada em `rewriteUrl` |
+| `src/auth/rotas.ts` | modifica: importa `campo` e `html` de `src/web/http.ts` |
 | `src/web/provisorias.ts` | modifica: remove `/` e `/organizador/eventos` |
 | `src/app.ts` | modifica: `rewriteUrl`, `maxParamLength` e uma linha `rotasEventos` |
 | `test/apoio-eventos.ts` | cria: `criarEventoTeste` |
@@ -94,7 +98,7 @@ export function comEventoTravado<T>(eventoId: string, fn: (tx: Tx, evento: Event
 export function vagasOcupadas(db: Consultavel, eventoId: string): Promise<number>;
 export function eventoDoOrganizadorOu404(req: FastifyRequest, reply: FastifyReply): Promise<Evento | null>;
 export function responderEventoNaoEncontrado(req: FastifyRequest, reply: FastifyReply): FastifyReply;
-export function paginaGestao(evento: Evento, usuario: Usuario, aviso?: string): Promise<string>;
+export function paginaGestao(evento: Evento, usuario: Usuario, aviso?: string, valores?: FormEvento): Promise<string>;
 export function formatarReais(centavos: number): string;
 export function formatarDataHora(data: Date): string;
 export function criarEventoTeste(organizadorId: string, dados?: Partial<Omit<Evento, 'id' | 'organizadorId'>>): Promise<Evento>;
@@ -103,6 +107,7 @@ export type ResultadoEdicao = { ok: true; evento: Evento } | { ok: false; status
 export function atualizarEvento(organizadorId: string, eventoId: string, form: FormEvento): Promise<ResultadoEdicao>;
 ```
 
+- `paginaGestao` preenche o formulário `editar` com `valores`, quando informado (o 422 da edição passa o que foi enviado); sem ele, com os dados do evento. As linhas `data-campo` mostram sempre os dados gravados.
 - `atualizarEvento` confere a posse, trava o evento, valida na ordem da seção "Validação" e grava. Devolve `404 'Evento não encontrado'` para evento alheio ou inexistente. O status 409 fica reservado para a F05 (evento cancelado).
 - `buscarEvento` e `buscarEventoDoOrganizador` devolvem `null` para ID em formato inválido, sem consultar o banco.
 - `eventoVendavel(e)` é `e.status === 'publicado'`. `listarEventosVendaveis` usa o mesmo filtro em SQL.
