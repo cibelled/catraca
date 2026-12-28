@@ -22,7 +22,7 @@ afterAll(() => app.close());
 
 const vezes = <T>(n: number, fn: (i: number) => Promise<T>) => Array.from({ length: n }, (_, i) => fn(i));
 
-it('F04-AC09 20 rodadas de 30 compras simultâneas com lotação 5 dão 5 × 202 e 25 × 409', async () => {
+it('F04-AC09 20 rodadas de 30 compras simultâneas com lotação 5 dão cinco 202 e vinte e cinco 409', async () => {
   for (let rodada = 0; rodada < 20; rodada++) {
     const { id } = await criarEventoTeste(org.id, { lotacao: 5 });
     const respostas = await Promise.all(vezes(30, (i) => comprarApi(app, id, APROVA, `carga${i}@example.com`)));
