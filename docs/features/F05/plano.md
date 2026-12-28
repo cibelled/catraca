@@ -9,4 +9,4 @@ Worktree próprio: `git worktree add ../catraca-f05 -b feat/f05-cancelamento mai
 5. **Respostas atrasadas.** Prova: testes `F05-AC03` e `X-F03-F05-02`.
 6. **Página aberta antes das compras.** Prova: teste `F05-AC06`.
 7. **Concorrência.** Prova: teste `F05-AC08`; no produto do worktree, o item F05-C08 três vezes.
-8. **Fechamento.** Seção "Cancelamento" no README, `./scripts/gates.sh` verde, contrato inteiro no produto do worktree (modo padrão), PR aberto contra a `main`. Se a F04 for mergeada antes, faça rebase, resolva `src/app.ts` e `docs/estado.json` mantendo as duas linhas, e rode os gates de novo.
+8. **Fechamento.** Seção "Cancelamento" no README, `./scripts/gates.sh` verde, contrato inteiro no produto do worktree (modo padrão), PR aberto contra a `main`. Se a F04 for mergeada antes, faça merge da main na branch, resolva `src/app.ts` e `docs/estado.json` mantendo as duas linhas, e rode os gates de novo.
