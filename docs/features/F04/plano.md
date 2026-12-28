@@ -10,4 +10,4 @@ Worktree próprio: `git worktree add ../catraca-f04 -b feat/f04-api main`, com `
 6. **Concorrência.** Prova: testes `F04-AC09` e `X-F03-F04-04`; no produto do worktree, `rajada_api` 10 vezes em eventos novos.
 7. **Cartão e vínculo.** Prova: testes `F04-AC10` e `F04-AC11`.
 8. **README** com exemplos de `curl` e a chave. Prova: os exemplos do README colados no terminal funcionam.
-9. **Fechamento.** `./scripts/gates.sh` verde, contrato inteiro no produto do worktree, PR aberto contra a `main`. Se a F05 for mergeada antes, faça rebase, resolva `src/app.ts` e `docs/estado.json` mantendo as duas linhas, e rode os gates de novo.
+9. **Fechamento.** `./scripts/gates.sh` verde, contrato inteiro no produto do worktree, PR aberto contra a `main`. Se a F05 for mergeada antes, faça merge da main na branch, resolva `src/app.ts` e `docs/estado.json` mantendo as duas linhas, e rode os gates de novo.
