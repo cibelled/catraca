@@ -49,6 +49,7 @@ Mudanças na F02 (evento `cancelado`):
 | `src/eventos/rotas-organizador.ts` | modifica: 409 de publicar | não |
 | `src/app.ts` | modifica: **uma linha** `await app.register(rotasCancelamento)` no bloco `// rotas das features` | **sim**: a F04 acrescenta `rotasApiParceiros` no mesmo bloco. Mantenha as duas linhas, em ordem de ID |
 | `test/cancelamento/*.test.ts` | cria | não |
+| `test/eventos/gestao.test.ts` | modifica: `F02-AC07` deixa de exigir o marcador `<!-- secao:cancelar -->`, que esta feature substitui | não |
 | `docs/estado.json` | modifica a linha da F05 | **sim**: linha vizinha da F04. Mantenha as duas alterações |
 | `README.md` | modifica: seção "Cancelamento" | baixo: a F04 mexe só na seção "API de parceiros" |
 | `test/apoio*.ts` | não altera; helpers novos ficam em `test/cancelamento/` | não |

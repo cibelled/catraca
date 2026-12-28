@@ -53,6 +53,11 @@ function formularioPublicar(evento: Evento): string {
   return `<form id="publicar" method="post" action="/organizador/eventos/${evento.id}/publicar"><button>Publicar</button></form>`;
 }
 
+function formularioCancelar(evento: Evento): string {
+  if (evento.status !== 'publicado') return '';
+  return `<form id="cancelar" method="post" action="/organizador/eventos/${evento.id}/cancelar"><button>Cancelar evento</button></form>`;
+}
+
 /** `valores` preenche o formulário de edição com o que foi enviado; sem ele, vão os dados do evento. */
 export async function paginaGestao(
   evento: Evento,
@@ -75,7 +80,7 @@ export async function paginaGestao(
       <button>Salvar</button>
     </form>
     ${formularioPublicar(evento)}
-    <!-- secao:cancelar -->
+    ${formularioCancelar(evento)}
     <!-- secao:checkin -->
     <!-- secao:painel -->`,
   });
