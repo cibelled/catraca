@@ -119,6 +119,14 @@ Os erros têm sempre o corpo `{"error":"..."}` e são verificados nesta ordem:
 
 A API e a vitrine dividem a mesma lotação. A consulta aceita ingressos dos dois canais, mas a compra pela API não aparece em "Meus ingressos", nem quando o e-mail é o de um participante.
 
+## Cancelamento
+
+- Só evento publicado pode ser cancelado, pelo botão "Cancelar evento" da página de gestão, e não há volta: ele sai da vitrine, não vende, não se edita e não se publica de novo.
+- Numa única transação, com o evento travado, os ingressos confirmados viram estornados e os pendentes viram cancelados. Os recusados não mudam. "Estornado" é só status: não há reembolso de fato.
+- **Compras simultâneas não escapam.** As que pegaram a trava antes entram no cancelamento; as que ficaram na fila encontram o evento cancelado e são recusadas.
+- **O gateway continua respondendo.** O cancelamento não apaga as respostas previstas. O worker as processa na hora marcada, sem mudar o status do ingresso.
+- O formulário envia só a ação, sem versão do evento. Por isso uma página aberta antes das últimas compras cancela normalmente e inclui essas compras.
+
 ## Mapa
 
 | Caminho | Conteúdo |
