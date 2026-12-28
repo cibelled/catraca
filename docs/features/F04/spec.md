@@ -20,7 +20,7 @@ PRD: §6 F04. Wave W4, em paralelo com a F05. Consome: F02, F03.
 3. Corpo ausente ou vazio → 422.
 4. `JSON.parse` falha → 422.
 5. Resultado não é objeto simples (`null`, array, número, string) → 422.
-6. `buyerEmail` não é string, passa de 254 caracteres ou não casa `^[^\s@]+@[^\s@]+\.[^\s@]+$` → 422.
+6. `buyerEmail` não é string, passa de 254 caracteres, contém U+0000 (o Postgres não aceita, e viraria 500) ou não casa `^[^\s@]+@[^\s@]+\.[^\s@]+$` → 422.
 7. `cardNumber` não é string ou `!cartaoValido` → 422. Campos extras são ignorados.
 8. `eventId` fora do formato → 404 `{"error":"event_not_available"}`.
 9. `comprarIngresso(eventId, { canal: 'api', email: buyerEmail }, cardNumber)`: `evento_indisponivel` → 404 `event_not_available`; `sold_out` → 409 `{"error":"sold_out"}`; ok → 202 `{"ticketId","code","status":"pending"}`.
@@ -91,7 +91,7 @@ export function iniciarWorkerGateway(intervaloMs?: number): () => Promise<void>;
 
 `F04-AC01` a `F04-AC11`, com o ID no nome, via `app.inject`. Destaques:
 - `F04-AC02`: 3 rotas × (sem cabeçalho, chave errada), mais sem chave com corpo `{`.
-- `F04-AC04`: tabela com os 12 casos, todos em `evt_naoexiste000`.
+- `F04-AC04`: tabela com os 12 casos, todos em `evt_naoexiste000`, mais `buyerEmail` com U+0000 e corpo acima do limite do Fastify (413 → 422).
 - `F04-AC05` e `AC08`: os ids estranhos, incluindo `%ZZ`.
 - `F04-AC09`: 20 rodadas de 30 `inject` simultâneos → 5 × 202 e 25 × 409.
 - `X-F03-F04-04`: 15 `comprarIngresso` com canal `vitrine` + 15 `inject` na API, simultâneos, numa lotação de 5 → exatamente 5 ocupando vaga.
