@@ -84,6 +84,41 @@ O final do cartão (16 dígitos) decide a resposta:
 - **O número do cartão não é salvo nem logado.** Ficam só os 4 últimos dígitos.
 - Os gates encurtam os atrasos com `CATRACA_GATEWAY_ESCALA=0.01`. O produto não usa essa variável.
 
+## API de parceiros
+
+Três rotas em JSON, sob `/api/partner`, todas com o cabeçalho `X-Api-Key`. A chave de desenvolvimento é `chave-parceiro-dev`; a variável `CATRACA_CHAVE_PARCEIRO`, no ambiente do app, a substitui.
+
+Os exemplos usam o primeiro evento da listagem, então publique um evento com vaga antes:
+
+```bash
+API=http://localhost:3000/api/partner
+CHAVE='X-Api-Key: chave-parceiro-dev'
+
+# eventos à venda, com preço em centavos e vagas disponíveis
+curl -s -H "$CHAVE" "$API/events"; echo
+
+# compra de 1 ingresso: responde 202 com o ingresso pendente, sem esperar o gateway
+EVENTO=$(curl -s -H "$CHAVE" "$API/events" | grep -o 'evt_[a-z0-9]*' | head -1)
+COMPRA=$(curl -s -X POST -H "$CHAVE" -H 'Content-Type: application/json' \
+  -d '{"buyerEmail":"cliente@example.com","cardNumber":"4000000000000001"}' \
+  "$API/events/$EVENTO/purchases"); echo "$COMPRA"
+
+# situação do ingresso: pending, confirmed, declined, cancelled ou refunded
+INGRESSO=$(echo "$COMPRA" | grep -o 'tkt_[a-z0-9]*')
+curl -s -H "$CHAVE" "$API/tickets/$INGRESSO"; echo
+```
+
+Os erros têm sempre o corpo `{"error":"..."}` e são verificados nesta ordem:
+
+| Status | `error` | Quando |
+|---|---|---|
+| 401 | `unauthorized` | chave ausente ou errada, antes de ler o corpo |
+| 422 | `invalid_request` | corpo inválido: não é JSON, e-mail inválido ou cartão que não é um texto de 16 dígitos |
+| 404 | `event_not_available`, `ticket_not_found` | evento que não está à venda; ingresso inexistente |
+| 409 | `sold_out` | sem vagas |
+
+A API e a vitrine dividem a mesma lotação. A consulta aceita ingressos dos dois canais, mas a compra pela API não aparece em "Meus ingressos", nem quando o e-mail é o de um participante.
+
 ## Cancelamento
 
 - Só evento publicado pode ser cancelado, pelo botão "Cancelar evento" da página de gestão, e não há volta: ele sai da vitrine, não vende, não se edita e não se publica de novo.
