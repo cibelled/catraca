@@ -1,6 +1,7 @@
 import cookie from '@fastify/cookie';
 import formbody from '@fastify/formbody';
 import Fastify, { type FastifyInstance } from 'fastify';
+import { rotasApiParceiros } from './api/parceiros.js';
 import { rotasAuth } from './auth/rotas.js';
 import { instalarSessao } from './auth/sessao.js';
 import { rotasEventos } from './eventos/rotas.js';
@@ -33,6 +34,7 @@ export async function montarApp(): Promise<FastifyInstance> {
   // rotas das features (uma linha por feature, em ordem de ID)
   await app.register(rotasEventos);
   await app.register(rotasCompra);
+  await app.register(rotasApiParceiros, { prefix: '/api/partner' });
 
   return app;
 }
