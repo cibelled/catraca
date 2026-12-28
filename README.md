@@ -2,7 +2,7 @@
 
 Venda de ingressos para eventos pequenos: vitrine para o participante, API para o parceiro, e gestão, painel e check-in para o organizador.
 
-O que já funciona: ambiente, contas, sessão e barreiras de acesso (F01); criar, editar e publicar eventos, e a vitrine (F02). O andamento das features está em [`docs/estado.json`](docs/estado.json).
+O que já funciona: ambiente, contas, sessão e barreiras de acesso (F01); criar, editar e publicar eventos, e a vitrine (F02); compra na vitrine com gateway simulado e Meus ingressos (F03). O andamento das features está em [`docs/estado.json`](docs/estado.json).
 
 ## Como rodar
 
@@ -41,7 +41,8 @@ CATRACA_PROJETO=catraca-f05 ./scripts/down.sh
 | O quê | Onde |
 |---|---|
 | Vitrine | http://localhost:3000/ |
-| Página pública de um evento | `http://localhost:3000/eventos/{id}` |
+| Página pública de um evento, com a compra | `http://localhost:3000/eventos/{id}` |
+| Ingressos do participante | http://localhost:3000/meus-ingressos |
 | Entrar / criar conta | http://localhost:3000/entrar e http://localhost:3000/cadastro |
 | Área do organizador | http://localhost:3000/organizador/eventos |
 | Novo evento | http://localhost:3000/organizador/eventos/novo |
@@ -66,6 +67,23 @@ O cadastro cria só participantes. Organizadores vêm da seed, que roda a cada i
 - As datas são sempre do horário de São Paulo (`-03:00`), e o preço aceita `100`, `100,00` ou `100.00`.
 - Quem altera um evento passa por `comEventoTravado`, que trava a linha dele antes de tudo. Dentro dela, só se usa a conexão recebida, nunca o `pool`.
 
+## Compra e gateway simulado
+
+O final do cartão (16 dígitos) decide a resposta:
+
+| Final | Resposta | Atraso |
+|---|---|---|
+| `0001` | aprovado | 2 a 4 s |
+| `0002` e qualquer outro | recusado | 2 a 4 s |
+| `0003` | aprovado | 31 a 38 s |
+| `0004` | recusado | 31 a 38 s |
+
+- **A lotação nunca estoura.** A compra trava a linha do evento e só depois conta as vagas ocupadas (pendentes + confirmados), numa consulta separada. Compras simultâneas do mesmo evento entram em fila, e cada uma enxerga as anteriores. Contar na mesma instrução da trava usaria dados de antes da espera e venderia a mais.
+- **A compra não espera o gateway.** O ingresso nasce pendente, e a resposta sorteada é gravada na mesma transação, com a hora em que vence. Um worker no processo do app aplica as respostas vencidas a cada 200 ms. Reiniciar o app não perde resposta: as vencidas entram no primeiro ciclo.
+- **Resposta atrasada não ressuscita ingresso.** Ela só muda ingresso pendente de evento não cancelado, e a ordem das travas é sempre evento → ingresso → resposta.
+- **O número do cartão não é salvo nem logado.** Ficam só os 4 últimos dígitos.
+- Os gates encurtam os atrasos com `CATRACA_GATEWAY_ESCALA=0.01`. O produto não usa essa variável.
+
 ## Mapa
 
 | Caminho | Conteúdo |
@@ -75,6 +93,7 @@ O cadastro cria só participantes. Organizadores vêm da seed, que roda a cada i
 | `src/main.ts`, `src/app.ts` | inicialização (migrações → seed → servidor) e montagem do app |
 | `src/auth/` | contas, sessão e guardas de acesso |
 | `src/eventos/` | eventos: regras, trava, vitrine e página de gestão |
+| `src/ingressos/` | compra, gateway simulado, worker e Meus ingressos |
 | `src/web/` | layout, formatos e utilitários de HTTP |
 | `src/migracoes/` | SQL versionado, aplicado em ordem de nome |
 | `test/` | testes que rodam nos gates |
