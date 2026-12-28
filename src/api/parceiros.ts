@@ -1,9 +1,41 @@
-import type { FastifyError, FastifyInstance } from 'fastify';
+import type { FastifyError, FastifyInstance, FastifyRequest } from 'fastify';
 import { pool } from '../db.js';
-import { listarEventosVendaveis } from '../eventos/repositorio.js';
+import { idDeEventoValido, listarEventosVendaveis } from '../eventos/repositorio.js';
 import { vagasDisponiveis } from '../eventos/vagas.js';
+import { cartaoValido, comprarIngresso } from '../ingressos/compra.js';
 import { chaveConfere } from './chave.js';
 import { eventoParaApi, type EventoApi } from './serializacao.js';
+
+interface PedidoDeCompra {
+  buyerEmail: string;
+  cardNumber: string;
+}
+
+function emailValido(email: unknown): email is string {
+  // U+0000 passa na regex, mas o Postgres não o aceita.
+  return (
+    typeof email === 'string' &&
+    email.length <= 254 &&
+    !email.includes('\0') &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  );
+}
+
+/** Interpreta o corpo cru da compra; `null` para qualquer corpo inválido. */
+function lerPedido(req: FastifyRequest): PedidoDeCompra | null {
+  if (!/^application\/json\s*(;|$)/i.test(req.headers['content-type'] ?? '')) return null;
+  if (typeof req.body !== 'string') return null;
+  let corpo: unknown;
+  try {
+    corpo = JSON.parse(req.body);
+  } catch {
+    // O erro é descartado de propósito: a mensagem dele cita trechos do corpo, inclusive o cartão.
+    return null;
+  }
+  if (typeof corpo !== 'object' || corpo === null || Array.isArray(corpo)) return null;
+  const { buyerEmail, cardNumber } = corpo as Record<string, unknown>;
+  return emailValido(buyerEmail) && cartaoValido(cardNumber) ? { buyerEmail, cardNumber } : null;
+}
 
 /** Registre com `prefix: '/api/partner'`: hooks e handlers daqui valem só nesse escopo. */
 export async function rotasApiParceiros(app: FastifyInstance): Promise<void> {
@@ -32,5 +64,28 @@ export async function rotasApiParceiros(app: FastifyInstance): Promise<void> {
       eventos.push(eventoParaApi(evento, await vagasDisponiveis(pool, evento)));
     }
     return eventos;
+  });
+
+  app.post('/events/:eventId/purchases', async (req, reply) => {
+    // O corpo é validado antes do evento: corpo inválido é 422 mesmo em evento inexistente.
+    const pedido = lerPedido(req);
+    if (!pedido) return reply.code(422).send({ error: 'invalid_request' });
+
+    const { eventId } = req.params as { eventId: string };
+    if (!idDeEventoValido(eventId)) return reply.code(404).send({ error: 'event_not_available' });
+
+    const compra = await comprarIngresso(eventId, { canal: 'api', email: pedido.buyerEmail }, pedido.cardNumber);
+    if (compra.ok) {
+      const { id, codigo, status } = compra.ingresso;
+      return reply.code(202).send({ ticketId: id, code: codigo, status });
+    }
+    switch (compra.motivo) {
+      case 'cartao_invalido':
+        return reply.code(422).send({ error: 'invalid_request' });
+      case 'evento_indisponivel':
+        return reply.code(404).send({ error: 'event_not_available' });
+      case 'sold_out':
+        return reply.code(409).send({ error: 'sold_out' });
+    }
   });
 }
