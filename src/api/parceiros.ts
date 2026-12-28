@@ -1,5 +1,9 @@
 import type { FastifyError, FastifyInstance } from 'fastify';
+import { pool } from '../db.js';
+import { listarEventosVendaveis } from '../eventos/repositorio.js';
+import { vagasDisponiveis } from '../eventos/vagas.js';
 import { chaveConfere } from './chave.js';
+import { eventoParaApi, type EventoApi } from './serializacao.js';
 
 /** Registre com `prefix: '/api/partner'`: hooks e handlers daqui valem só nesse escopo. */
 export async function rotasApiParceiros(app: FastifyInstance): Promise<void> {
@@ -20,4 +24,13 @@ export async function rotasApiParceiros(app: FastifyInstance): Promise<void> {
   });
 
   app.setNotFoundHandler(async (_req, reply) => reply.code(404).send({ error: 'not_found' }));
+
+  app.get('/events', async () => {
+    const eventos: EventoApi[] = [];
+    // Um evento por vez, como na vitrine: em paralelo, a listagem tomaria o pool inteiro.
+    for (const evento of await listarEventosVendaveis(pool)) {
+      eventos.push(eventoParaApi(evento, await vagasDisponiveis(pool, evento)));
+    }
+    return eventos;
+  });
 }
