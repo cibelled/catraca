@@ -127,6 +127,23 @@ A API e a vitrine dividem a mesma lotação. A consulta aceita ingressos dos doi
 - **O gateway continua respondendo.** O cancelamento não apaga as respostas previstas. O worker as processa na hora marcada, sem mudar o status do ingresso.
 - O formulário envia só a ação, sem versão do evento. Por isso uma página aberta antes das últimas compras cancela normalmente e inclui essas compras.
 
+## Check-in e painel
+
+Os dois ficam na página de gestão do evento.
+
+O check-in recebe o código do ingresso, em maiúsculas ou minúsculas. A primeira situação verdadeira desta lista decide a mensagem:
+
+1. O código não existe ou é de outro evento: `Ingresso inválido para este evento`
+2. O evento está cancelado: `Evento cancelado`
+3. O ingresso está pendente ou foi recusado: `Ingresso não confirmado`
+4. O ingresso já entrou: `Ingresso já utilizado`
+5. Nenhuma das anteriores: `Entrada liberada`
+
+- Só `Entrada liberada` grava alguma coisa. O check-in trava o evento, então o mesmo código lido em duas portas ao mesmo tempo libera uma entrada só.
+- O campo continua disponível em evento cancelado e segue a mesma lista.
+- O painel conta vitrine e API juntas, numa consulta só. A receita soma o preço pago em cada ingresso confirmado, não o preço atual do evento.
+- Depois de um cancelamento, os confirmados passam para Estornados e saem de Confirmados, Check-ins e Receita.
+
 ## Mapa
 
 | Caminho | Conteúdo |
