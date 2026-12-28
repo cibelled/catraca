@@ -1,4 +1,5 @@
 import type { Evento } from '../eventos/tipos.js';
+import type { Ingresso, StatusIngresso } from '../ingressos/tipos.js';
 
 export interface EventoApi {
   id: string;
@@ -6,6 +7,14 @@ export interface EventoApi {
   startsAt: string;
   priceCents: number;
   availableSeats: number;
+}
+
+export interface TicketApi {
+  ticketId: string;
+  code: string;
+  eventId: string;
+  status: StatusIngresso;
+  checkedIn: boolean;
 }
 
 /** Horário de São Paulo com offset fixo (sem horário de verão desde 2019), sem milissegundos. */
@@ -20,5 +29,15 @@ export function eventoParaApi(evento: Evento, availableSeats: number): EventoApi
     startsAt: isoComOffset(evento.iniciaEm),
     priceCents: evento.precoCentavos,
     availableSeats,
+  };
+}
+
+export function ingressoParaApi(ingresso: Ingresso): TicketApi {
+  return {
+    ticketId: ingresso.id,
+    code: ingresso.codigo,
+    eventId: ingresso.eventoId,
+    status: ingresso.status,
+    checkedIn: ingresso.checkInEm !== null,
   };
 }

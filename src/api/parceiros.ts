@@ -3,8 +3,9 @@ import { pool } from '../db.js';
 import { idDeEventoValido, listarEventosVendaveis } from '../eventos/repositorio.js';
 import { vagasDisponiveis } from '../eventos/vagas.js';
 import { cartaoValido, comprarIngresso } from '../ingressos/compra.js';
+import { buscarIngresso } from '../ingressos/repositorio.js';
 import { chaveConfere } from './chave.js';
-import { eventoParaApi, type EventoApi } from './serializacao.js';
+import { eventoParaApi, ingressoParaApi, type EventoApi } from './serializacao.js';
 
 interface PedidoDeCompra {
   buyerEmail: string;
@@ -87,5 +88,13 @@ export async function rotasApiParceiros(app: FastifyInstance): Promise<void> {
       case 'sold_out':
         return reply.code(409).send({ error: 'sold_out' });
     }
+  });
+
+  // De qualquer canal. `buscarIngresso` devolve null também para id fora do formato.
+  app.get('/tickets/:ticketId', async (req, reply) => {
+    const { ticketId } = req.params as { ticketId: string };
+    const ingresso = await buscarIngresso(pool, ticketId);
+    if (!ingresso) return reply.code(404).send({ error: 'ticket_not_found' });
+    return ingressoParaApi(ingresso);
   });
 }
