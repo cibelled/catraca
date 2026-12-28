@@ -48,6 +48,15 @@ function valoresAtuais(evento: Evento): FormEvento {
   };
 }
 
+function formularioEditar(evento: Evento, valores: FormEvento): string {
+  if (evento.status === 'cancelado') return '';
+  return `<h2>Editar</h2>
+    <form id="editar" method="post" action="/organizador/eventos/${evento.id}">
+      ${camposDoEvento(valores)}
+      <button>Salvar</button>
+    </form>`;
+}
+
 function formularioPublicar(evento: Evento): string {
   if (evento.status !== 'rascunho') return '';
   return `<form id="publicar" method="post" action="/organizador/eventos/${evento.id}/publicar"><button>Publicar</button></form>`;
@@ -74,11 +83,7 @@ export async function paginaGestao(
     <p data-campo="local">Local: ${esc(evento.local)}</p>
     <p data-campo="lotacao">Lotação: ${evento.lotacao}</p>
     <p data-campo="preco">Preço: ${formatarReais(evento.precoCentavos)}</p>
-    <h2>Editar</h2>
-    <form id="editar" method="post" action="/organizador/eventos/${evento.id}">
-      ${camposDoEvento(valores)}
-      <button>Salvar</button>
-    </form>
+    ${formularioEditar(evento, valores)}
     ${formularioPublicar(evento)}
     ${formularioCancelar(evento)}
     <!-- secao:checkin -->

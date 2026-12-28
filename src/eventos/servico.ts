@@ -31,7 +31,11 @@ export async function atualizarEvento(
 ): Promise<ResultadoEdicao> {
   if (!(await buscarEventoDoOrganizador(pool, organizadorId, eventoId))) return NAO_ENCONTRADO;
 
-  const resultado = await comEventoTravado<ResultadoEdicao>(eventoId, async (tx) => {
+  const resultado = await comEventoTravado<ResultadoEdicao>(eventoId, async (tx, evento) => {
+    if (evento.status === 'cancelado') {
+      return { ok: false, status: 409, erro: 'Evento cancelado não pode ser editado' };
+    }
+
     const validacao = validarEvento(form, new Date());
     if (!validacao.ok) return { ok: false, status: 422, erro: validacao.erro };
 
@@ -54,6 +58,9 @@ export async function publicarEvento(organizadorId: string, eventoId: string): P
   if (!(await buscarEventoDoOrganizador(pool, organizadorId, eventoId))) return NAO_ENCONTRADO;
 
   const resultado = await comEventoTravado<ResultadoEdicao>(eventoId, async (tx, evento) => {
+    if (evento.status === 'cancelado') {
+      return { ok: false, status: 409, erro: 'Evento cancelado não pode ser publicado' };
+    }
     if (evento.status !== 'rascunho') return { ok: false, status: 409, erro: 'Evento já publicado' };
     const { rows } = await tx.query<Evento>(
       `UPDATE eventos SET status = 'publicado', publicado_em = now() WHERE id = $1 RETURNING ${COLUNAS_EVENTO}`,
