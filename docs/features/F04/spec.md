@@ -9,7 +9,7 @@ PRD: §6 F04. Wave W4, em paralelo com a F05. Consome: F02, F03.
 - **Corpo cru:** `removeAllContentTypeParsers()` + `addContentTypeParser('*', { parseAs: 'string' }, (req, corpo, done) => done(null, corpo))`. O handler faz o `JSON.parse` sozinho. Isso elimina o 400 (JSON malformado ou vazio) e o 415 (tipo não suportado) do Fastify.
 - **Erros do framework:** `setErrorHandler` do escopo. Erro com `statusCode` 400, 413 ou 415 → 422 `{"error":"invalid_request"}`. Qualquer outro → loga só `err.message` e responde 500 `{"error":"internal_error"}` (não deve acontecer; os gates verificam).
 - **Rota inexistente** sob `/api/partner`: `setNotFoundHandler` do escopo, com o mesmo teste de chave (401) e depois 404 `{"error":"not_found"}`.
-- **IDs estranhos:** `rewriteUrl` e `maxParamLength` vêm da F02. O formato válido é `^evt_[a-z0-9]{12}$` / `^tkt_[a-z0-9]{12}$`; qualquer outro vai direto para o 404 da rota, **depois** da validação do corpo.
+- **IDs estranhos:** `rewriteUrl` e `maxParamLength` vêm da F02. O limite era 2048 e a F04 o elevou para `maxHeaderSize`: acima dele, o roteador responde 414 antes do hook de chave, o que contraria F04-AC02. O formato válido é `^evt_[a-z0-9]{12}$` / `^tkt_[a-z0-9]{12}$`; qualquer outro vai direto para o 404 da rota, **depois** da validação do corpo.
 - **`startsAt`:** `isoComOffset(d)` = horário de São Paulo com sufixo fixo `-03:00`, sem milissegundos (ex.: `2026-12-05T21:00:00-03:00`).
 - **Respostas** sempre com `Content-Type: application/json; charset=utf-8`, JSON compacto (sem espaços), chaves na ordem das interfaces `EventoApi` e `TicketApi` e, na compra, na ordem `ticketId`, `code`, `status`.
 
@@ -20,7 +20,7 @@ PRD: §6 F04. Wave W4, em paralelo com a F05. Consome: F02, F03.
 3. Corpo ausente ou vazio → 422.
 4. `JSON.parse` falha → 422.
 5. Resultado não é objeto simples (`null`, array, número, string) → 422.
-6. `buyerEmail` não é string, passa de 254 caracteres ou não casa `^[^\s@]+@[^\s@]+\.[^\s@]+$` → 422.
+6. `buyerEmail` não é string, passa de 254 caracteres, contém U+0000 (o Postgres não aceita, e viraria 500) ou não casa `^[^\s@]+@[^\s@]+\.[^\s@]+$` → 422.
 7. `cardNumber` não é string ou `!cartaoValido` → 422. Campos extras são ignorados.
 8. `eventId` fora do formato → 404 `{"error":"event_not_available"}`.
 9. `comprarIngresso(eventId, { canal: 'api', email: buyerEmail }, cardNumber)`: `evento_indisponivel` → 404 `event_not_available`; `sold_out` → 409 `{"error":"sold_out"}`; ok → 202 `{"ticketId","code","status":"pending"}`.
@@ -37,7 +37,7 @@ PRD: §6 F04. Wave W4, em paralelo com a F05. Consome: F02, F03.
 | `src/api/parceiros.ts` | cria (plugin, hooks e rotas) | não |
 | `src/api/serializacao.ts` | cria (`EventoApi`, `TicketApi`, `isoComOffset`) | não |
 | `src/api/chave.ts` | cria (`chaveParceiro`) | não |
-| `src/app.ts` | modifica: **uma linha** `await app.register(rotasApiParceiros, { prefix: '/api/partner' })` no bloco `// rotas das features` | **sim**: a F05 acrescenta `rotasCancelamento` no mesmo bloco. Na resolução, mantenha as duas linhas, em ordem de ID |
+| `src/app.ts` | modifica: **uma linha** `await app.register(rotasApiParceiros, { prefix: '/api/partner' })` no bloco `// rotas das features`; e `maxParamLength` passa a `maxHeaderSize` | **sim**: a F05 acrescenta `rotasCancelamento` no mesmo bloco. Na resolução, mantenha as duas linhas, em ordem de ID |
 | `test/api/*.test.ts` | cria | não |
 | `docs/estado.json` | modifica a linha da F04 | **sim**: linha vizinha da F05. Mantenha as duas alterações |
 | `README.md` | modifica: seção "API de parceiros" (exemplos de `curl`) | baixo: a F05 não mexe nessa seção |
@@ -91,8 +91,9 @@ export function iniciarWorkerGateway(intervaloMs?: number): () => Promise<void>;
 
 `F04-AC01` a `F04-AC11`, com o ID no nome, via `app.inject`. Destaques:
 - `F04-AC02`: 3 rotas × (sem cabeçalho, chave errada), mais sem chave com corpo `{`.
-- `F04-AC04`: tabela com os 12 casos, todos em `evt_naoexiste000`.
+- `F04-AC04`: tabela com os 12 casos, todos em `evt_naoexiste000`, mais `buyerEmail` com U+0000 e corpo acima do limite do Fastify (413 → 422).
 - `F04-AC05` e `AC08`: os ids estranhos, incluindo `%ZZ`.
+- `F04-AC02`, `AC05` e `AC08`: ids de 2.049 e de 15.000 caracteres nas rotas com id, com e sem chave.
 - `F04-AC09`: 20 rodadas de 30 `inject` simultâneos → 5 × 202 e 25 × 409.
 - `X-F03-F04-04`: 15 `comprarIngresso` com canal `vitrine` + 15 `inject` na API, simultâneos, numa lotação de 5 → exatamente 5 ocupando vaga.
 - Nenhum teste da API pode receber 500.
